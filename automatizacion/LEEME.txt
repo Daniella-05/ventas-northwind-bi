@@ -1,0 +1,15 @@
+1. Descomprime la carpeta, por ejemplo en C:\Tottus_Automatizacion
+2. Abre config.json y cambia "Servidor" por tu instancia. Las barras van dobles: ".\\SQLEXPRESS"
+3. Abre PowerShell en esa carpeta y ejecuta:
+     Get-ChildItem *.ps1 | Unblock-File
+     powershell -ExecutionPolicy RemoteSigned -File .\Validar-Ventas.ps1
+4. Abre el HTML creado en la carpeta "reportes".
+5. Si el resultado es correcto, programa la tarea:
+     powershell -ExecutionPolicy RemoteSigned -File .\Programar-Tarea.ps1
+
+ETL AUTOMATICO (opcional): pon en "PaqueteSsis" la ruta del .dtsx, con barras dobles.
+Antes comprueba que el paquete limpie o actualice FactVentas; si solo inserta,
+cada ejecucion duplicara las ventas. Prueba primero con una copia del Data Mart.
+
+POWER BI: este script no actualiza el .pbix. Pulsa Actualizar en Power BI Desktop,
+o publica el informe en Power BI Service y programa la actualizacion con un gateway.

@@ -1,0 +1,11 @@
+reportes/
+config.json
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+.vs/
+bin/
+obj/
+*.user
+*.bak
+*.mdf
+*.ldf

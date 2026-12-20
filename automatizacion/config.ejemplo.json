@@ -1,0 +1,6 @@
+{
+  "Servidor": "localhost",
+  "BaseDatos": "DM_Ventas_Northwind_G5_Desarrollo",
+  "BaseOrigen": "Northwind",
+  "PaqueteSsis": ""
+}
