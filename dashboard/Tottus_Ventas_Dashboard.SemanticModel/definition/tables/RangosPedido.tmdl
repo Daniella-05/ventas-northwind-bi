@@ -1,0 +1,64 @@
+table RangosPedido
+	lineageTag: 5f6151b9-45eb-5767-8415-812c7ddb7ec4
+
+	column Rango
+		dataType: string
+		isDataTypeInferred
+		lineageTag: 57cbce57-3627-59ae-b15c-de23b968f9ea
+		summarizeBy: none
+		sortByColumn: Orden
+		sourceColumn: [Rango]
+
+		annotation SummarizationSetBy = User
+
+	column Orden
+		dataType: int64
+		formatString: 0
+		isHidden
+		isDataTypeInferred
+		lineageTag: 25936d0b-c6fc-530c-bc56-8d666cf08428
+		summarizeBy: none
+		sourceColumn: [Orden]
+
+		annotation SummarizationSetBy = User
+
+	column Desde
+		dataType: double
+		formatString: #,0.00
+		isHidden
+		isDataTypeInferred
+		lineageTag: 62b3b9db-26db-53f7-897a-2cf6b8d00d7d
+		summarizeBy: none
+		sourceColumn: [Desde]
+
+		annotation SummarizationSetBy = User
+
+	column Hasta
+		dataType: double
+		formatString: #,0.00
+		isHidden
+		isDataTypeInferred
+		lineageTag: db96fadc-baca-5f2a-a9bf-b7fe2fd297aa
+		summarizeBy: none
+		sourceColumn: [Hasta]
+
+		annotation SummarizationSetBy = User
+
+	partition RangosPedido = calculated
+		mode: import
+		source =
+				DATATABLE (
+				    "Rango", STRING,
+				    "Orden", INTEGER,
+				    "Desde", DOUBLE,
+				    "Hasta", DOUBLE,
+				    {
+				        { "0 a 500", 1, 0, 500 },
+				        { "500 a 1 000", 2, 500, 1000 },
+				        { "1 000 a 2 000", 3, 1000, 2000 },
+				        { "2 000 a 4 000", 4, 2000, 4000 },
+				        { "4 000 a 8 000", 5, 4000, 8000 },
+				        { "8 000 o más", 6, 8000, 1000000000 }
+				    }
+				)
+

@@ -1,0 +1,294 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "p7_neg",
+  "position": {
+    "x": 16,
+    "y": 70,
+    "z": 2000,
+    "height": 638,
+    "width": 618,
+    "tabOrder": 2000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Metadata de negocio",
+                    "textStyle": {
+                      "fontSize": "13pt",
+                      "color": "#0B5D2A",
+                      "fontFamily": "Segoe UI Semibold",
+                      "fontWeight": "bold"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Venta neta: ",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#0B5D2A",
+                      "fontFamily": "Segoe UI",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "precio × cantidad × (1 - descuento) de cada línea; sin flete; no es utilidad.",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#26323A",
+                      "fontFamily": "Segoe UI"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Pedidos registrados: ",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#0B5D2A",
+                      "fontFamily": "Segoe UI",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "pedidos distintos (OrderID).",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#26323A",
+                      "fontFamily": "Segoe UI"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Unidades vendidas: ",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#0B5D2A",
+                      "fontFamily": "Segoe UI",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "suma de cantidades.",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#26323A",
+                      "fontFamily": "Segoe UI"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Importe promedio por pedido: ",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#0B5D2A",
+                      "fontFamily": "Segoe UI",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "venta neta / pedidos.",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#26323A",
+                      "fontFamily": "Segoe UI"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Participación (%): ",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#0B5D2A",
+                      "fontFamily": "Segoe UI",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "venta del segmento / venta total del mismo periodo.",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#26323A",
+                      "fontFamily": "Segoe UI"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Variación (%): ",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#0B5D2A",
+                      "fontFamily": "Segoe UI",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "cambio frente al mismo periodo del año anterior, solo en meses completos (ago-dic 1997 vs 1996 y ene-abr 1998 vs 1997).",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#26323A",
+                      "fontFamily": "Segoe UI"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Aporte al cambio: ",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#0B5D2A",
+                      "fontFamily": "Segoe UI",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "diferencia de venta de cada segmento; separa lo que más vende de lo que más crece.",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#26323A",
+                      "fontFamily": "Segoe UI"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Destino de envío: ",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#0B5D2A",
+                      "fontFamily": "Segoe UI",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "país y ciudad del pedido; no es tienda de Tottus.",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#26323A",
+                      "fontFamily": "Segoe UI"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Usuarios: ",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#0B5D2A",
+                      "fontFamily": "Segoe UI",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "Gerente Comercial y Analista de Categoría.",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#26323A",
+                      "fontFamily": "Segoe UI"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Alcance: ",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#0B5D2A",
+                      "fontFamily": "Segoe UI",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "Northwind, 04/07/1996 a 06/05/1998; no son ventas reales de Tottus.",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#26323A",
+                      "fontFamily": "Segoe UI"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
+                    }
+                  }
+                }
+              }
+            },
+            "transparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

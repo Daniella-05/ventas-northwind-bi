@@ -1,0 +1,10 @@
+expression Servidor = "LAPTOP-SSM7CE5S\SQLEXPRESS" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 2541fa1e-840a-5dea-a11d-ae9e8a0e8789
+
+	annotation PBI_ResultType = Text
+
+expression BaseDatos = "DM_Ventas_Northwind_G5_Desarrollo" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 93dd1c6e-9393-5ff0-9c4a-44836a6db9cf
+
+	annotation PBI_ResultType = Text
+

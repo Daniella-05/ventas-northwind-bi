@@ -1,0 +1,15 @@
+DASHBOARD DE VENTAS – TOTTUS (DATOS NORTHWIND) · GRUPO 5
+Conexión: SQL Server (driver ODBC "SQL Server" de Windows) a la base restaurada del .bak
+
+ANTES: la base DM_Ventas_Northwind_G5_Desarrollo debe existir en LAPTOP-SSM7CE5S\SQLEXPRESS
+(restaurada desde DM_Ventas_Northwind_G5_Desarrollo_actual.bak).
+
+1. Descomprime TODO el zip en una carpeta nueva.
+2. Doble clic en Tottus_Ventas_Dashboard.pbip.
+3. Inicio > Actualizar.
+4. Si pide credenciales para ODBC: elige "Windows" >
+   "Usar mis credenciales actuales" y pulsa Conectar.
+5. Comprueba: 830 pedidos, 51 317 unidades, venta neta 1 265 793,04.
+6. Archivo > Guardar como > Archivo de Power BI (.pbix).
+
+Si tu servidor tiene otro nombre: Inicio > Transformar datos > Editar parámetros > Servidor.

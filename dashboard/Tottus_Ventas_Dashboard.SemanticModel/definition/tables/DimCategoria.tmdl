@@ -1,0 +1,43 @@
+table DimCategoria
+	lineageTag: 61cd97cf-8d7d-5406-b458-98899e7c084d
+
+	column CategoriaKey
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 822d3fb6-1596-5875-8f47-770306230f4b
+		summarizeBy: none
+		sourceColumn: CategoriaKey
+
+		annotation SummarizationSetBy = User
+
+	column CategoryID
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 0dac8ead-8cc4-5253-87c9-d5fa06c80fd0
+		summarizeBy: none
+		sourceColumn: CategoryID
+
+		annotation SummarizationSetBy = User
+
+	column Categoría
+		dataType: string
+		lineageTag: 4e772c70-f07f-583e-83fd-56df568b53a8
+		summarizeBy: none
+		sourceColumn: Nombre
+
+		annotation SummarizationSetBy = User
+
+	partition DimCategoria = m
+		mode: import
+		source =
+				let
+				    Conexion = "driver={SQL Server};server=" & Servidor & ";database=" & BaseDatos,
+				    Origen = Odbc.Query(Conexion, "SELECT CategoriaKey, CategoryID, Nombre FROM dbo.DimCategoria"),
+				    Tipos = Table.TransformColumnTypes(Origen, {{"CategoriaKey", Int64.Type}, {"CategoryID", Int64.Type}, {"Nombre", type text}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
+

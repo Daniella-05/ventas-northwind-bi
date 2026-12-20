@@ -1,0 +1,252 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "p7_tec",
+  "position": {
+    "x": 646,
+    "y": 70,
+    "z": 3000,
+    "height": 638,
+    "width": 618,
+    "tabOrder": 3000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Metadata técnica",
+                    "textStyle": {
+                      "fontSize": "13pt",
+                      "color": "#0B5D2A",
+                      "fontFamily": "Segoe UI Semibold",
+                      "fontWeight": "bold"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Origen: ",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#0B5D2A",
+                      "fontFamily": "Segoe UI",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "Northwind2024_Proyecto > ETL SSIS (Package.dtsx) > DM_Ventas_Northwind_G5_Desarrollo.",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#26323A",
+                      "fontFamily": "Segoe UI"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Modelo: ",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#0B5D2A",
+                      "fontFamily": "Segoe UI",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "estrella: FactVentas (una línea de producto por pedido) + DimFecha, DimProducto, DimCategoria, DimDestinoEnvio; relaciones 1:*.",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#26323A",
+                      "fontFamily": "Segoe UI"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Calendario: ",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#0B5D2A",
+                      "fontFamily": "Segoe UI",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "tabla calculada diaria 1996-1998, marcada como tabla de fechas, relacionada con DimFecha[Fecha].",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#26323A",
+                      "fontFamily": "Segoe UI"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Claves: ",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#0B5D2A",
+                      "fontFamily": "Segoe UI",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "FechaKey (AAAAMMDD), ProductoKey, CategoriaKey, DestinoKey; OrderID para pedidos distintos.",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#26323A",
+                      "fontFamily": "Segoe UI"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Cálculo: ",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#0B5D2A",
+                      "fontFamily": "Segoe UI",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "ImporteVentaNeto decimal(19,4), calculado en el ETL.",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#26323A",
+                      "fontFamily": "Segoe UI"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Medidas DAX: ",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#0B5D2A",
+                      "fontFamily": "Segoe UI",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "tabla FactVentas, carpetas 1. KPI a 9. Atípicos.",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#26323A",
+                      "fontFamily": "Segoe UI"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Controles: ",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#0B5D2A",
+                      "fontFamily": "Segoe UI",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "2 155 líneas, 830 pedidos, 51 317 unidades, 1 265 793,0395.",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#26323A",
+                      "fontFamily": "Segoe UI"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Conexión: ",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#0B5D2A",
+                      "fontFamily": "Segoe UI",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "ODBC \"SQL Server\" con autenticación de Windows; parámetros Servidor y BaseDatos.",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#26323A",
+                      "fontFamily": "Segoe UI"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
+                    }
+                  }
+                }
+              }
+            },
+            "transparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

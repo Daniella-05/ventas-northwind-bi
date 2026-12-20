@@ -1,0 +1,147 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "p2_tabla",
+  "position": {
+    "x": 16,
+    "y": 426,
+    "z": 16000,
+    "height": 282,
+    "width": 640,
+    "tabOrder": 16000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Calendario"
+                    }
+                  },
+                  "Property": "Mes"
+                }
+              },
+              "queryRef": "Calendario.Mes",
+              "nativeQueryRef": "Mes"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactVentas"
+                    }
+                  },
+                  "Property": "Venta 1996"
+                }
+              },
+              "queryRef": "FactVentas.Venta 1996",
+              "nativeQueryRef": "Venta 1996"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactVentas"
+                    }
+                  },
+                  "Property": "Venta 1997"
+                }
+              },
+              "queryRef": "FactVentas.Venta 1997",
+              "nativeQueryRef": "Venta 1997"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactVentas"
+                    }
+                  },
+                  "Property": "Venta 1998"
+                }
+              },
+              "queryRef": "FactVentas.Venta 1998",
+              "nativeQueryRef": "Venta 1998"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactVentas"
+                    }
+                  },
+                  "Property": "Var % 1997 vs 1996"
+                }
+              },
+              "queryRef": "FactVentas.Var % 1997 vs 1996",
+              "nativeQueryRef": "Var % 1997 vs 1996"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactVentas"
+                    }
+                  },
+                  "Property": "Var % 1998 vs 1997"
+                }
+              },
+              "queryRef": "FactVentas.Var % 1998 vs 1997",
+              "nativeQueryRef": "Var % 1998 vs 1997"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Calendario"
+                  }
+                },
+                "Property": "Mes"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Comparación por mes entre años'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

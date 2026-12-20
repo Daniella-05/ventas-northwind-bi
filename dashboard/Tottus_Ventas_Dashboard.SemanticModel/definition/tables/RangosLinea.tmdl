@@ -1,0 +1,64 @@
+table RangosLinea
+	lineageTag: 641cc0d7-241e-506e-ba60-ed70b409a8d5
+
+	column Rango
+		dataType: string
+		isDataTypeInferred
+		lineageTag: f69536c1-7ebd-5fef-8eaa-b939e7f7ba6f
+		summarizeBy: none
+		sortByColumn: Orden
+		sourceColumn: [Rango]
+
+		annotation SummarizationSetBy = User
+
+	column Orden
+		dataType: int64
+		formatString: 0
+		isHidden
+		isDataTypeInferred
+		lineageTag: da1d31ed-9d69-5ad4-ac87-486683611636
+		summarizeBy: none
+		sourceColumn: [Orden]
+
+		annotation SummarizationSetBy = User
+
+	column Desde
+		dataType: double
+		formatString: #,0.00
+		isHidden
+		isDataTypeInferred
+		lineageTag: 572144d1-aa22-5175-b8fe-f553a0599730
+		summarizeBy: none
+		sourceColumn: [Desde]
+
+		annotation SummarizationSetBy = User
+
+	column Hasta
+		dataType: double
+		formatString: #,0.00
+		isHidden
+		isDataTypeInferred
+		lineageTag: 72c0d9c5-2d15-50f6-9935-9f42f925d041
+		summarizeBy: none
+		sourceColumn: [Hasta]
+
+		annotation SummarizationSetBy = User
+
+	partition RangosLinea = calculated
+		mode: import
+		source =
+				DATATABLE (
+				    "Rango", STRING,
+				    "Orden", INTEGER,
+				    "Desde", DOUBLE,
+				    "Hasta", DOUBLE,
+				    {
+				        { "0 a 150", 1, 0, 150 },
+				        { "150 a 350", 2, 150, 350 },
+				        { "350 a 650", 3, 350, 650 },
+				        { "650 a 1 400", 4, 650, 1400 },
+				        { "1 400 a 5 000", 5, 1400, 5000 },
+				        { "5 000 o más", 6, 5000, 1000000000 }
+				    }
+				)
+

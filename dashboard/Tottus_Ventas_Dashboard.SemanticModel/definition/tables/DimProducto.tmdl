@@ -1,0 +1,51 @@
+table DimProducto
+	lineageTag: 69f55fc3-818e-5716-b136-7b4fb0256eae
+
+	column ProductoKey
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 34fc76c5-9139-52f3-a71a-e24c29647b58
+		summarizeBy: none
+		sourceColumn: ProductoKey
+
+		annotation SummarizationSetBy = User
+
+	column ProductID
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 6cbec759-f77b-53f6-917d-8f7b9923683e
+		summarizeBy: none
+		sourceColumn: ProductID
+
+		annotation SummarizationSetBy = User
+
+	column Producto
+		dataType: string
+		lineageTag: 06c198c0-bf82-5d2e-8c6f-88e99a028e38
+		summarizeBy: none
+		sourceColumn: Nombre
+
+		annotation SummarizationSetBy = User
+
+	column Presentacion
+		dataType: string
+		lineageTag: 90550c2f-7c7a-5e0d-b378-469b1c462270
+		summarizeBy: none
+		sourceColumn: Presentacion
+
+		annotation SummarizationSetBy = User
+
+	partition DimProducto = m
+		mode: import
+		source =
+				let
+				    Conexion = "driver={SQL Server};server=" & Servidor & ";database=" & BaseDatos,
+				    Origen = Odbc.Query(Conexion, "SELECT ProductoKey, ProductID, Nombre, Presentacion FROM dbo.DimProducto"),
+				    Tipos = Table.TransformColumnTypes(Origen, {{"ProductoKey", Int64.Type}, {"ProductID", Int64.Type}, {"Nombre", type text}, {"Presentacion", type text}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
+

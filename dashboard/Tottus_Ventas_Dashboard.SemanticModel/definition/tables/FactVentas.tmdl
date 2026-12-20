@@ -1,0 +1,986 @@
+table FactVentas
+	lineageTag: 10d2fab9-4457-51ab-9613-9633827b1d1c
+
+	/// Importe de ventas después del descuento, sin flete.
+	measure 'Venta Neta' = SUM ( FactVentas[ImporteVentaNeto] )
+		formatString: #,0.00
+		displayFolder: 1. KPI
+		lineageTag: 101cd36c-3e3f-5b4e-bed7-0383b4847357
+
+	/// Pedidos distintos (OrderID).
+	measure 'Pedidos Registrados' = DISTINCTCOUNT ( FactVentas[OrderID] )
+		formatString: #,0
+		displayFolder: 1. KPI
+		lineageTag: bf4f794a-515e-540c-b646-2c3022de798c
+
+	/// Suma de cantidades de las líneas.
+	measure 'Unidades Vendidas' = SUM ( FactVentas[Cantidad] )
+		formatString: #,0
+		displayFolder: 1. KPI
+		lineageTag: 97f48ece-991d-51ab-949d-12bbaf05378e
+
+	/// Filas de FactVentas (grano: producto por pedido).
+	measure 'Líneas de Venta' = COUNTROWS ( FactVentas )
+		formatString: #,0
+		displayFolder: 1. KPI
+		lineageTag: 527b31c3-a9ac-5b58-984b-26f9b31d8fe0
+
+	/// Venta neta / pedidos distintos.
+	measure 'Importe Promedio por Pedido' = DIVIDE ( [Venta Neta], [Pedidos Registrados] )
+		formatString: #,0.00
+		displayFolder: 1. KPI
+		lineageTag: bf587057-4ef9-5d86-8dad-7ae54baaa32e
+
+	/// Venta del segmento / venta al retirar el filtro de categoría.
+	measure '% Participación Categoría' = DIVIDE ( [Venta Neta], CALCULATE ( [Venta Neta], REMOVEFILTERS ( DimCategoria ) ) )
+		formatString: 0.00%
+		displayFolder: 2. Participación
+		lineageTag: a72c1006-d973-56ba-8ee7-2062271b7494
+
+	/// Venta del producto / venta al retirar el filtro de producto.
+	measure '% Participación Producto' = DIVIDE ( [Venta Neta], CALCULATE ( [Venta Neta], REMOVEFILTERS ( DimProducto ) ) )
+		formatString: 0.00%
+		displayFolder: 2. Participación
+		lineageTag: f5ac6c5e-ae85-5000-9563-b0410a248e6f
+
+	/// Venta del destino / venta al retirar el filtro de destino.
+	measure '% Participación Destino' = DIVIDE ( [Venta Neta], CALCULATE ( [Venta Neta], REMOVEFILTERS ( DimDestinoEnvio ) ) )
+		formatString: 0.00%
+		displayFolder: 2. Participación
+		lineageTag: bf8aa196-3f55-5114-804a-0f33d798f264
+
+	/// Unidades del segmento / unidades al retirar el filtro de categoría.
+	measure '% Participación Unidades Categoría' = DIVIDE ( [Unidades Vendidas], CALCULATE ( [Unidades Vendidas], REMOVEFILTERS ( DimCategoria ) ) )
+		formatString: 0.00%
+		displayFolder: 2. Participación
+		lineageTag: 2b9fec3d-d209-597e-bd47-e3e224b6a196
+
+	/// Venta neta / unidades.
+	measure 'Importe por Unidad' = DIVIDE ( [Venta Neta], [Unidades Vendidas] )
+		formatString: #,0.00
+		displayFolder: 1. KPI
+		lineageTag: b483a602-b09a-5693-bfcd-b6adf640c2d7
+
+	/// Último día del último mes completo del histórico (30/04/1998).
+	measure 'Fin Último Mes Completo' =
+			VAR ultimaFecha = CALCULATE ( MAX ( DimFecha[Fecha] ), REMOVEFILTERS () )
+			RETURN EOMONTH ( ultimaFecha, -1 )
+		formatString: dd/mm/yyyy
+		displayFolder: 3. Comparación temporal
+		lineageTag: e61d1c9a-ffc6-5781-a48b-c8bf4769b7e0
+
+	/// Primer día del primer mes completo del histórico (01/08/1996; julio 1996 empieza el día 4).
+	measure 'Inicio Primer Mes Completo' =
+			VAR primeraFecha = CALCULATE ( MIN ( DimFecha[Fecha] ), REMOVEFILTERS () )
+			RETURN IF ( DAY ( primeraFecha ) = 1, primeraFecha, EOMONTH ( primeraFecha, 0 ) + 1 )
+		formatString: dd/mm/yyyy
+		displayFolder: 3. Comparación temporal
+		lineageTag: ca262320-f55f-535f-8892-b92a2a0f1b1b
+
+	/// VERDADERO si el periodo es de meses completos y su periodo del año anterior está dentro del histórico.
+	measure 'Es Periodo Comparable' =
+			VAR ini = MIN ( Calendario[Fecha] )
+			VAR fin = MAX ( Calendario[Fecha] )
+			RETURN ini >= EDATE ( [Inicio Primer Mes Completo], 12 ) && fin <= [Fin Último Mes Completo]
+		displayFolder: 3. Comparación temporal
+		lineageTag: 15e5ee50-3f13-56bd-93d0-db9a2d214dc9
+
+	/// Venta neta del mismo periodo del año anterior (solo periodos comparables).
+	measure 'Venta Neta Periodo Anterior' =
+			IF (
+			    [Es Periodo Comparable],
+			    CALCULATE ( [Venta Neta], SAMEPERIODLASTYEAR ( Calendario[Fecha] ) )
+			)
+		formatString: #,0.00
+		displayFolder: 3. Comparación temporal
+		lineageTag: d0795fb4-5681-5048-af93-5a10fd65f30e
+
+	/// Venta actual menos venta del periodo anterior comparable.
+	measure 'Diferencia Absoluta' =
+			VAR actual = [Venta Neta]
+			VAR anterior = [Venta Neta Periodo Anterior]
+			RETURN
+			    IF (
+			        [Es Periodo Comparable] && NOT ( ISBLANK ( actual ) && ISBLANK ( anterior ) ),
+			        actual - anterior
+			    )
+		formatString: #,0.00;-#,0.00;0.00
+		displayFolder: 3. Comparación temporal
+		lineageTag: f510844c-2943-5dc3-b355-0275afdcd95d
+
+	/// (Actual - anterior) / anterior. En blanco si el anterior vale cero o el periodo no es comparable.
+	measure 'Variación % Ventas' =
+			IF (
+			    [Es Periodo Comparable],
+			    DIVIDE ( [Venta Neta] - [Venta Neta Periodo Anterior], [Venta Neta Periodo Anterior] )
+			)
+		formatString: +0.00%;-0.00%;0.00%
+		displayFolder: 3. Comparación temporal
+		lineageTag: 247af32b-d7cb-561e-bc87-acd7e013e629
+
+	/// Diferencia de importe que aporta cada segmento al cambio total.
+	measure 'Aporte al Cambio' = [Diferencia Absoluta]
+		formatString: #,0.00;-#,0.00;0.00
+		displayFolder: 3. Comparación temporal
+		lineageTag: 9124551e-0c33-5e88-9007-94feacb5e07d
+
+	/// Aporte de la categoría / cambio total del periodo.
+	measure '% del Cambio Total (Categoría)' = DIVIDE ( [Aporte al Cambio], CALCULATE ( [Aporte al Cambio], REMOVEFILTERS ( DimCategoria ) ) )
+		formatString: 0.00%
+		displayFolder: 3. Comparación temporal
+		lineageTag: 054d2730-4b77-5614-bb7f-7a8e27228bf3
+
+	/// Venta neta de enero 1997 (ignora el filtro de fecha).
+	measure 'Venta Neta Ene 1997' =
+			CALCULATE (
+			    [Venta Neta],
+			    REMOVEFILTERS ( Calendario ),
+			    DATESBETWEEN ( Calendario[Fecha], DATE ( 1997, 1, 1 ), DATE ( 1997, 1, 31 ) )
+			)
+		formatString: #,0.00
+		displayFolder: 4. Periodos fijos (informe 3.2)
+		lineageTag: 26dc0200-55f7-5c81-9e04-d0549705816d
+
+	/// Venta neta de enero 1998 (ignora el filtro de fecha).
+	measure 'Venta Neta Ene 1998' =
+			CALCULATE (
+			    [Venta Neta],
+			    REMOVEFILTERS ( Calendario ),
+			    DATESBETWEEN ( Calendario[Fecha], DATE ( 1998, 1, 1 ), DATE ( 1998, 1, 31 ) )
+			)
+		formatString: #,0.00
+		displayFolder: 4. Periodos fijos (informe 3.2)
+		lineageTag: c923342f-2cc2-59c5-9e70-fbb8ea2d4b5e
+
+	/// Venta neta de agosto a diciembre 1996 (meses completos).
+	measure 'Venta Neta Ago-Dic 1996' =
+			CALCULATE (
+			    [Venta Neta],
+			    REMOVEFILTERS ( Calendario ),
+			    DATESBETWEEN ( Calendario[Fecha], DATE ( 1996, 8, 1 ), DATE ( 1996, 12, 31 ) )
+			)
+		formatString: #,0.00
+		displayFolder: 4. Periodos fijos (informe 3.2)
+		lineageTag: 9e157115-540c-5e8e-96e8-996a1074fe6a
+
+	/// Venta neta de agosto a diciembre 1997.
+	measure 'Venta Neta Ago-Dic 1997' =
+			CALCULATE (
+			    [Venta Neta],
+			    REMOVEFILTERS ( Calendario ),
+			    DATESBETWEEN ( Calendario[Fecha], DATE ( 1997, 8, 1 ), DATE ( 1997, 12, 31 ) )
+			)
+		formatString: #,0.00
+		displayFolder: 4. Periodos fijos (informe 3.2)
+		lineageTag: b16c691a-7134-52fb-b6f1-a12b6f23976e
+
+	/// Venta neta de enero a abril 1997.
+	measure 'Venta Neta Ene-Abr 1997' =
+			CALCULATE (
+			    [Venta Neta],
+			    REMOVEFILTERS ( Calendario ),
+			    DATESBETWEEN ( Calendario[Fecha], DATE ( 1997, 1, 1 ), DATE ( 1997, 4, 30 ) )
+			)
+		formatString: #,0.00
+		displayFolder: 4. Periodos fijos (informe 3.2)
+		lineageTag: 4660c4fb-073d-56f6-8301-d4e17171d4dc
+
+	/// Venta neta de enero a abril 1998.
+	measure 'Venta Neta Ene-Abr 1998' =
+			CALCULATE (
+			    [Venta Neta],
+			    REMOVEFILTERS ( Calendario ),
+			    DATESBETWEEN ( Calendario[Fecha], DATE ( 1998, 1, 1 ), DATE ( 1998, 4, 30 ) )
+			)
+		formatString: #,0.00
+		displayFolder: 4. Periodos fijos (informe 3.2)
+		lineageTag: c8fac7e9-a306-54f2-92b3-42586e591b81
+
+	/// Diferencia enero 1998 - enero 1997.
+	measure 'Aporte Ene 1998 vs 1997' = [Venta Neta Ene 1998] - [Venta Neta Ene 1997]
+		formatString: #,0.00;-#,0.00;0.00
+		displayFolder: 4. Periodos fijos (informe 3.2)
+		lineageTag: bac01f99-37a6-5b32-8e9a-b0ab34660f81
+
+	/// Variación porcentual enero 1998 vs enero 1997.
+	measure 'Variación % Ene 1998 vs 1997' = DIVIDE ( [Aporte Ene 1998 vs 1997], [Venta Neta Ene 1997] )
+		formatString: +0.00%;-0.00%;0.00%
+		displayFolder: 4. Periodos fijos (informe 3.2)
+		lineageTag: f47869c8-05e2-5bce-aa4e-447e2b665cdb
+
+	/// Diferencia ago-dic 1997 - ago-dic 1996.
+	measure 'Aporte Ago-Dic 1997 vs 1996' = [Venta Neta Ago-Dic 1997] - [Venta Neta Ago-Dic 1996]
+		formatString: #,0.00;-#,0.00;0.00
+		displayFolder: 4. Periodos fijos (informe 3.2)
+		lineageTag: 405c9ca3-4197-517c-b859-855752815665
+
+	/// Variación porcentual ago-dic 1997 vs ago-dic 1996 (57,92 %).
+	measure 'Variación % Ago-Dic 1997 vs 1996' = DIVIDE ( [Aporte Ago-Dic 1997 vs 1996], [Venta Neta Ago-Dic 1996] )
+		formatString: +0.00%;-0.00%;0.00%
+		displayFolder: 4. Periodos fijos (informe 3.2)
+		lineageTag: c7036cb9-b33f-51ba-8c25-5336dc366695
+
+	/// Diferencia ene-abr 1998 - ene-abr 1997.
+	measure 'Aporte Ene-Abr 1998 vs 1997' = [Venta Neta Ene-Abr 1998] - [Venta Neta Ene-Abr 1997]
+		formatString: #,0.00;-#,0.00;0.00
+		displayFolder: 4. Periodos fijos (informe 3.2)
+		lineageTag: 4b245902-fd41-55cc-9433-adf8ad6a2787
+
+	/// Variación porcentual ene-abr 1998 vs ene-abr 1997.
+	measure 'Variación % Ene-Abr 1998 vs 1997' = DIVIDE ( [Aporte Ene-Abr 1998 vs 1997], [Venta Neta Ene-Abr 1997] )
+		formatString: +0.00%;-0.00%;0.00%
+		displayFolder: 4. Periodos fijos (informe 3.2)
+		lineageTag: b80728b0-9c1e-51de-9dab-842e7af660fa
+
+	/// Aporte de la categoría al crecimiento ene-abr.
+	measure '% Aporte Ene-Abr (Categoría)' = DIVIDE ( [Aporte Ene-Abr 1998 vs 1997], CALCULATE ( [Aporte Ene-Abr 1998 vs 1997], REMOVEFILTERS ( DimCategoria ) ) )
+		formatString: 0.00%
+		displayFolder: 4. Periodos fijos (informe 3.2)
+		lineageTag: 8018b6ae-8ba5-5449-af82-f46503304d93
+
+	/// Venta neta del año 1996 en el contexto actual (por mes en la tabla).
+	measure 'Venta 1996' = CALCULATE ( [Venta Neta], Calendario[Año] = 1996 )
+		formatString: #,0.00
+		displayFolder: 4. Periodos fijos (informe 3.2)
+		lineageTag: 5ae06ec5-dc7f-5bad-80f8-fadedd9a201f
+
+	/// Venta neta del año 1997 en el contexto actual (por mes en la tabla).
+	measure 'Venta 1997' = CALCULATE ( [Venta Neta], Calendario[Año] = 1997 )
+		formatString: #,0.00
+		displayFolder: 4. Periodos fijos (informe 3.2)
+		lineageTag: 3d4642c3-52c8-5d7a-8f30-62791266962b
+
+	/// Venta neta del año 1998 en el contexto actual (por mes en la tabla).
+	measure 'Venta 1998' = CALCULATE ( [Venta Neta], Calendario[Año] = 1998 )
+		formatString: #,0.00
+		displayFolder: 4. Periodos fijos (informe 3.2)
+		lineageTag: 95c98536-6ca8-556f-857a-a2f5c7a8c1ee
+
+	/// Solo ago-dic (meses completos en ambos años).
+	measure 'Var % 1997 vs 1996' =
+			VAR m = SELECTEDVALUE ( Calendario[MesNum] )
+			RETURN IF ( m >= 8, DIVIDE ( [Venta 1997] - [Venta 1996], [Venta 1996] ) )
+		formatString: +0.00%;-0.00%;0.00%
+		displayFolder: 4. Periodos fijos (informe 3.2)
+		lineageTag: 15ec4c04-1f0a-5989-8840-b5673b507616
+
+	/// Solo ene-abr (meses completos en ambos años).
+	measure 'Var % 1998 vs 1997' =
+			VAR m = SELECTEDVALUE ( Calendario[MesNum] )
+			RETURN IF ( m <= 4, DIVIDE ( [Venta 1998] - [Venta 1997], [Venta 1997] ) )
+		formatString: +0.00%;-0.00%;0.00%
+		displayFolder: 4. Periodos fijos (informe 3.2)
+		lineageTag: 05fae8d5-d130-5d21-91bf-59528608be7d
+
+	/// Posición del producto por venta neta.
+	measure 'Rank Producto Importe' =
+			IF (
+			    ISINSCOPE ( DimProducto[Producto] ) && NOT ISBLANK ( [Venta Neta] ),
+			    RANKX (
+			        FILTER ( ALLSELECTED ( DimProducto[Producto] ), NOT ISBLANK ( [Venta Neta] ) ),
+			        [Venta Neta], , DESC, Dense
+			    )
+			)
+		formatString: 0
+		displayFolder: 5. Rankings
+		lineageTag: 6dade0da-a9dc-5f40-956e-3e623e9024da
+
+	/// Posición del producto por unidades.
+	measure 'Rank Producto Unidades' =
+			IF (
+			    ISINSCOPE ( DimProducto[Producto] ) && NOT ISBLANK ( [Unidades Vendidas] ),
+			    RANKX (
+			        FILTER ( ALLSELECTED ( DimProducto[Producto] ), NOT ISBLANK ( [Unidades Vendidas] ) ),
+			        [Unidades Vendidas], , DESC, Dense
+			    )
+			)
+		formatString: 0
+		displayFolder: 5. Rankings
+		lineageTag: 7f2fd87f-d293-5025-89b9-fb05ab4c3574
+
+	/// Posición del producto de menor a mayor venta.
+	measure 'Rank Producto Menor Importe' =
+			IF (
+			    ISINSCOPE ( DimProducto[Producto] ) && NOT ISBLANK ( [Venta Neta] ),
+			    RANKX (
+			        FILTER ( ALLSELECTED ( DimProducto[Producto] ), NOT ISBLANK ( [Venta Neta] ) ),
+			        [Venta Neta], , ASC, Dense
+			    )
+			)
+		formatString: 0
+		displayFolder: 5. Rankings
+		lineageTag: 88a599d7-f21e-5f70-88ac-b72d8e710f89
+
+	/// Venta neta solo para los 5 primeros productos.
+	measure 'Venta Neta Top 5 Producto' = IF ( [Rank Producto Importe] <= 5, [Venta Neta] )
+		formatString: #,0.00
+		displayFolder: 5. Rankings
+		lineageTag: ecc63067-645a-56fd-8a3e-b312785b218d
+
+	/// Rank visible solo en el top 10 por importe.
+	measure 'Top10 Imp · Rank' = IF ( [Rank Producto Importe] <= 10, [Rank Producto Importe] )
+		formatString: 0
+		displayFolder: 5. Rankings
+		lineageTag: 09b0151b-1fd8-5943-a904-cbaa7ab65e10
+
+	measure 'Top10 Imp · Venta Neta' = IF ( [Rank Producto Importe] <= 10, [Venta Neta] )
+		formatString: #,0.00
+		displayFolder: 5. Rankings
+		lineageTag: 74c94ead-87fe-55e4-81de-363b316c2ab8
+
+	measure 'Top10 Imp · % Participación' = IF ( [Rank Producto Importe] <= 10, [% Participación Producto] )
+		formatString: 0.00%
+		displayFolder: 5. Rankings
+		lineageTag: 20eaa428-a0e3-59dc-b1e5-cbc98bc7033d
+
+	measure 'Top10 Imp · Unidades' = IF ( [Rank Producto Importe] <= 10, [Unidades Vendidas] )
+		formatString: #,0
+		displayFolder: 5. Rankings
+		lineageTag: c3e666cc-f5d0-5175-84eb-27243130c005
+
+	/// Participación acumulada (Pareto) hasta el producto.
+	measure '% Acumulado Producto' =
+			VAR actual = [Venta Neta]
+			VAR tabla =
+			    ADDCOLUMNS ( ALLSELECTED ( DimProducto[Producto] ), "@v", [Venta Neta] )
+			RETURN
+			    IF (
+			        ISINSCOPE ( DimProducto[Producto] ) && NOT ISBLANK ( actual ),
+			        DIVIDE ( SUMX ( FILTER ( tabla, [@v] >= actual ), [@v] ), SUMX ( tabla, [@v] ) )
+			    )
+		formatString: 0.00%
+		displayFolder: 5. Rankings
+		lineageTag: 891958a2-53f3-55d4-a262-b3e812694ba3
+
+	measure 'Top10 Imp · % Acumulado' = IF ( [Rank Producto Importe] <= 10, [% Acumulado Producto] )
+		formatString: 0.00%
+		displayFolder: 5. Rankings
+		lineageTag: 9347dbde-2bbe-5be9-a3cb-aa086cc79e46
+
+	/// Rank visible solo en el top 10 por unidades (incluye empates).
+	measure 'Top10 Und · Rank' = IF ( [Rank Producto Unidades] <= 10, [Rank Producto Unidades] )
+		formatString: 0
+		displayFolder: 5. Rankings
+		lineageTag: ae5b336d-d6a2-5c23-b4f6-f9acd8686cb1
+
+	measure 'Top10 Und · Unidades' = IF ( [Rank Producto Unidades] <= 10, [Unidades Vendidas] )
+		formatString: #,0
+		displayFolder: 5. Rankings
+		lineageTag: f6313db0-f62c-5310-b399-d6bd7e3c0b8c
+
+	measure 'Top10 Und · Venta Neta' = IF ( [Rank Producto Unidades] <= 10, [Venta Neta] )
+		formatString: #,0.00
+		displayFolder: 5. Rankings
+		lineageTag: 45e0c6bf-102e-5bcd-84f1-68b2f936d060
+
+	measure 'Top10 Und · Importe por Unidad' = IF ( [Rank Producto Unidades] <= 10, [Importe por Unidad] )
+		formatString: #,0.00
+		displayFolder: 5. Rankings
+		lineageTag: 1e7731be-d96a-5568-af6f-53872c0b1dae
+
+	measure 'Menor10 · Rank' = IF ( [Rank Producto Menor Importe] <= 10, [Rank Producto Menor Importe] )
+		formatString: 0
+		displayFolder: 5. Rankings
+		lineageTag: dd77d014-3dc8-5e57-88dc-3fc5a91e9cd8
+
+	measure 'Menor10 · Venta Neta' = IF ( [Rank Producto Menor Importe] <= 10, [Venta Neta] )
+		formatString: #,0.00
+		displayFolder: 5. Rankings
+		lineageTag: 75149787-25f2-53a9-809e-90c2877fc1cb
+
+	measure 'Menor10 · Unidades' = IF ( [Rank Producto Menor Importe] <= 10, [Unidades Vendidas] )
+		formatString: #,0
+		displayFolder: 5. Rankings
+		lineageTag: c42ae167-f97c-5e73-b564-f6d9e9270049
+
+	measure 'Menor10 · % Participación' = IF ( [Rank Producto Menor Importe] <= 10, [% Participación Producto] )
+		formatString: 0.00%
+		displayFolder: 5. Rankings
+		lineageTag: 64eb65a6-10cd-5e49-825e-bb0771bc4d36
+
+	/// Participación de los 10 productos de mayor venta.
+	measure 'Concentración Top 10 Productos' =
+			VAR tabla = ADDCOLUMNS ( VALUES ( DimProducto[Producto] ), "@v", [Venta Neta] )
+			RETURN DIVIDE ( SUMX ( TOPN ( 10, tabla, [@v], DESC ), [@v] ), SUMX ( tabla, [@v] ) )
+		formatString: 0.00%
+		displayFolder: 5. Rankings
+		lineageTag: 71560968-d6de-5527-aba2-378af29857dc
+
+	/// Posición de la categoría por venta neta.
+	measure 'Rank Categoría' =
+			IF (
+			    ISINSCOPE ( DimCategoria[Categoría] ) && NOT ISBLANK ( [Venta Neta] ),
+			    RANKX ( ALLSELECTED ( DimCategoria[Categoría] ), [Venta Neta], , DESC, Dense )
+			)
+		formatString: 0
+		displayFolder: 5. Rankings
+		lineageTag: d7b171dd-a1a3-5def-856e-91c31875dc8e
+
+	/// Posición del país de destino.
+	measure 'Rank País' =
+			IF (
+			    ISINSCOPE ( DimDestinoEnvio[País] ) && NOT ISBLANK ( [Venta Neta] ),
+			    RANKX ( FILTER ( ALLSELECTED ( DimDestinoEnvio[País] ), NOT ISBLANK ( [Venta Neta] ) ), [Venta Neta], , DESC, Dense )
+			)
+		formatString: 0
+		displayFolder: 5. Rankings
+		lineageTag: 934c276f-42bc-51ec-9885-77e1705470d2
+
+	/// Posición de la ciudad de destino.
+	measure 'Rank Destino (Ciudad)' =
+			IF (
+			    ISINSCOPE ( DimDestinoEnvio[Destino] ) && NOT ISBLANK ( [Venta Neta] ),
+			    RANKX ( FILTER ( ALLSELECTED ( DimDestinoEnvio[Destino] ), NOT ISBLANK ( [Venta Neta] ) ), [Venta Neta], , DESC, Dense )
+			)
+		formatString: 0
+		displayFolder: 5. Rankings
+		lineageTag: c03a52e7-d1ad-5ca3-83fc-977b7424f9db
+
+	/// Países con al menos una venta en la selección.
+	measure 'Países con Ventas' = CALCULATE ( DISTINCTCOUNT ( DimDestinoEnvio[País] ), FactVentas )
+		formatString: 0
+		displayFolder: 5. Rankings
+		lineageTag: e2d58735-dcee-5f1c-8411-197a40ac00b9
+
+	/// Ciudades de destino con ventas en la selección.
+	measure 'Ciudades con Ventas' = CALCULATE ( DISTINCTCOUNT ( DimDestinoEnvio[Destino] ), FactVentas )
+		formatString: 0
+		displayFolder: 5. Rankings
+		lineageTag: f5024f05-2e22-5138-b4a7-02b3e47e040f
+
+	/// Participación de las 3 ciudades de mayor venta.
+	measure 'Concentración Top 3 Ciudades' =
+			VAR tabla = ADDCOLUMNS ( VALUES ( DimDestinoEnvio[Destino] ), "@v", [Venta Neta] )
+			RETURN DIVIDE ( SUMX ( TOPN ( 3, tabla, [@v], DESC ), [@v] ), SUMX ( tabla, [@v] ) )
+		formatString: 0.00%
+		displayFolder: 5. Rankings
+		lineageTag: d481b001-f663-5280-98e0-2fd272eb1f02
+
+	/// Categoría que más vende.
+	measure 'Categoría con Mayor Importe' =
+			VAR tabla = FILTER ( ADDCOLUMNS ( VALUES ( DimCategoria[Categoría] ), "@v", [Venta Neta] ), NOT ISBLANK ( [@v] ) )
+			VAR primero = TOPN ( 1, tabla, [@v], DESC )
+			RETURN MAXX ( primero, DimCategoria[Categoría] & " · " & FORMAT ( [@v], "#,0.00" ) )
+		displayFolder: 6. Textos destacados
+		lineageTag: 94a2592b-969b-5370-ba41-b43ac8ec34fd
+
+	/// Categoría que más aporta al crecimiento ene-abr 1998 vs 1997.
+	measure 'Categoría con Mayor Aporte Ene-Abr' =
+			VAR tabla = FILTER ( ADDCOLUMNS ( VALUES ( DimCategoria[Categoría] ), "@v", [Aporte Ene-Abr 1998 vs 1997] ), NOT ISBLANK ( [@v] ) )
+			VAR primero = TOPN ( 1, tabla, [@v], DESC )
+			RETURN MAXX ( primero, DimCategoria[Categoría] & " · " & FORMAT ( [@v], "+#,0.00;-#,0.00" ) )
+		displayFolder: 6. Textos destacados
+		lineageTag: 80ca0627-bb77-5306-b309-f7dd0d2e9c50
+
+	/// Categoría que más aporta al cambio enero 1998 vs 1997.
+	measure 'Categoría con Mayor Aporte Enero' =
+			VAR tabla = FILTER ( ADDCOLUMNS ( VALUES ( DimCategoria[Categoría] ), "@v", [Aporte Ene 1998 vs 1997] ), NOT ISBLANK ( [@v] ) )
+			VAR primero = TOPN ( 1, tabla, [@v], DESC )
+			RETURN MAXX ( primero, DimCategoria[Categoría] & " · " & FORMAT ( [@v], "+#,0.00;-#,0.00" ) )
+		displayFolder: 6. Textos destacados
+		lineageTag: a29e036e-de1a-544c-ad7f-8165991f0cb9
+
+	/// Producto que más vende en importe.
+	measure 'Producto con Mayor Importe' =
+			VAR tabla = FILTER ( ADDCOLUMNS ( VALUES ( DimProducto[Producto] ), "@v", [Venta Neta] ), NOT ISBLANK ( [@v] ) )
+			VAR primero = TOPN ( 1, tabla, [@v], DESC )
+			RETURN MAXX ( primero, DimProducto[Producto] & " · " & FORMAT ( [@v], "#,0.00" ) )
+		displayFolder: 6. Textos destacados
+		lineageTag: c08db2a4-1352-5060-b8cc-529210345f29
+
+	/// Producto que más vende en unidades.
+	measure 'Producto con Más Unidades' =
+			VAR tabla = FILTER ( ADDCOLUMNS ( VALUES ( DimProducto[Producto] ), "@v", [Unidades Vendidas] ), NOT ISBLANK ( [@v] ) )
+			VAR primero = TOPN ( 1, tabla, [@v], DESC )
+			RETURN MAXX ( primero, DimProducto[Producto] & " · " & FORMAT ( [@v], "#,0" ) )
+		displayFolder: 6. Textos destacados
+		lineageTag: 79248319-d5a1-518c-8fb9-d2ae7cf203b0
+
+	/// País de destino con mayor venta.
+	measure 'País con Mayor Importe' =
+			VAR tabla = FILTER ( ADDCOLUMNS ( VALUES ( DimDestinoEnvio[País] ), "@v", [Venta Neta] ), NOT ISBLANK ( [@v] ) )
+			VAR primero = TOPN ( 1, tabla, [@v], DESC )
+			RETURN MAXX ( primero, DimDestinoEnvio[País] & " · " & FORMAT ( [@v], "#,0.00" ) )
+		displayFolder: 6. Textos destacados
+		lineageTag: 3e5fcd04-2acd-5fa6-bd17-e4e3e4062ce3
+
+	/// VERDADERO si el mes es completo (excluye julio 1996 y mayo 1998).
+	measure 'Es Mes Completo' =
+			VAR inicio = MIN ( Calendario[InicioMes] )
+			RETURN HASONEVALUE ( Calendario[InicioMes] ) && inicio >= [Inicio Primer Mes Completo] && inicio <= [Fin Último Mes Completo]
+		displayFolder: 7. Atípicos · Meses
+		lineageTag: 233ecf3a-ff0a-5ccf-a947-a09ddfe89a5c
+
+	/// Venta neta solo en meses completos.
+	measure 'Venta Neta Mes Completo' = IF ( [Es Mes Completo], [Venta Neta] )
+		formatString: #,0.00
+		displayFolder: 7. Atípicos · Meses
+		lineageTag: 09d8adf5-19e5-5aac-8b44-e7925679b6f6
+
+	/// Posición del mes entre los 21 meses completos.
+	measure 'Rank Mes (meses completos)' =
+			VAR v = [Venta Neta Mes Completo]
+			VAR meses = FILTER (
+			        ADDCOLUMNS (
+			            CALCULATETABLE ( VALUES ( Calendario[InicioMes] ), REMOVEFILTERS ( Calendario ) ),
+			            "@v", CALCULATE ( [Venta Neta], ALLEXCEPT ( Calendario, Calendario[InicioMes] ) )
+			        ),
+			        NOT ISBLANK ( [@v] ) && Calendario[InicioMes] >= [Inicio Primer Mes Completo] && Calendario[InicioMes] <= [Fin Último Mes Completo]
+			    )
+			RETURN IF ( NOT ISBLANK ( v ), RANKX ( meses, [@v], v, DESC, Dense ) )
+		formatString: 0
+		displayFolder: 7. Atípicos · Meses
+		lineageTag: a0e29b21-22a3-570e-8185-629669c21d77
+
+	/// Número de meses completos con ventas (21).
+	measure 'N Meses Completos' =
+			COUNTROWS ( FILTER (
+			        ADDCOLUMNS (
+			            CALCULATETABLE ( VALUES ( Calendario[InicioMes] ), REMOVEFILTERS ( Calendario ) ),
+			            "@v", CALCULATE ( [Venta Neta], ALLEXCEPT ( Calendario, Calendario[InicioMes] ) )
+			        ),
+			        NOT ISBLANK ( [@v] ) && Calendario[InicioMes] >= [Inicio Primer Mes Completo] && Calendario[InicioMes] <= [Fin Último Mes Completo]
+			    ) )
+		formatString: 0
+		displayFolder: 7. Atípicos · Meses
+		lineageTag: a9aec69d-754e-50d7-a41d-95017b56e20f
+
+	measure 'Top5 Mes · Venta Neta' = IF ( [Rank Mes (meses completos)] <= 5, [Venta Neta Mes Completo] )
+		formatString: #,0.00
+		displayFolder: 7. Atípicos · Meses
+		lineageTag: 296c988c-455c-5798-8e8c-fd8d19c0506f
+
+	measure 'Top5 Mes · Rank' = IF ( [Rank Mes (meses completos)] <= 5, [Rank Mes (meses completos)] )
+		formatString: 0
+		displayFolder: 7. Atípicos · Meses
+		lineageTag: 11c15797-5102-5701-92bd-ba2598c48735
+
+	measure 'Top5 Mes · Pedidos' = IF ( [Rank Mes (meses completos)] <= 5, [Pedidos Registrados] )
+		formatString: #,0
+		displayFolder: 7. Atípicos · Meses
+		lineageTag: a6b51177-cd49-5b24-94b4-4b11970f6c46
+
+	measure 'Menor5 Mes · Venta Neta' = IF ( [Rank Mes (meses completos)] > [N Meses Completos] - 5, [Venta Neta Mes Completo] )
+		formatString: #,0.00
+		displayFolder: 7. Atípicos · Meses
+		lineageTag: 7b649e3a-bd34-5348-8beb-b4a229fedbd0
+
+	measure 'Menor5 Mes · Rank' = IF ( [Rank Mes (meses completos)] > [N Meses Completos] - 5, [Rank Mes (meses completos)] )
+		formatString: 0
+		displayFolder: 7. Atípicos · Meses
+		lineageTag: 10e0db47-01a1-5747-9ae4-639e9fc1b8fd
+
+	measure 'Menor5 Mes · Pedidos' = IF ( [Rank Mes (meses completos)] > [N Meses Completos] - 5, [Pedidos Registrados] )
+		formatString: #,0
+		displayFolder: 7. Atípicos · Meses
+		lineageTag: fdf683e2-3225-55b3-917b-cb179ca7c4c0
+
+	/// Percentil inclusivo de la venta mensual (21 meses completos).
+	measure 'Q1 Mensual' =
+			PERCENTILEX.INC ( FILTER (
+			        ADDCOLUMNS (
+			            CALCULATETABLE ( VALUES ( Calendario[InicioMes] ), REMOVEFILTERS ( Calendario ) ),
+			            "@v", CALCULATE ( [Venta Neta], ALLEXCEPT ( Calendario, Calendario[InicioMes] ) )
+			        ),
+			        NOT ISBLANK ( [@v] ) && Calendario[InicioMes] >= [Inicio Primer Mes Completo] && Calendario[InicioMes] <= [Fin Último Mes Completo]
+			    ), [@v], 0.25 )
+		formatString: #,0.00
+		displayFolder: 7. Atípicos · Meses
+		lineageTag: c8dac6a0-53a1-5e65-8c92-56a77d4ac6d9
+
+	/// Percentil inclusivo de la venta mensual (21 meses completos).
+	measure 'Mediana Mensual' =
+			PERCENTILEX.INC ( FILTER (
+			        ADDCOLUMNS (
+			            CALCULATETABLE ( VALUES ( Calendario[InicioMes] ), REMOVEFILTERS ( Calendario ) ),
+			            "@v", CALCULATE ( [Venta Neta], ALLEXCEPT ( Calendario, Calendario[InicioMes] ) )
+			        ),
+			        NOT ISBLANK ( [@v] ) && Calendario[InicioMes] >= [Inicio Primer Mes Completo] && Calendario[InicioMes] <= [Fin Último Mes Completo]
+			    ), [@v], 0.5 )
+		formatString: #,0.00
+		displayFolder: 7. Atípicos · Meses
+		lineageTag: c77f1ae2-53b5-5199-bdcb-987f1f23d26b
+
+	/// Percentil inclusivo de la venta mensual (21 meses completos).
+	measure 'Q3 Mensual' =
+			PERCENTILEX.INC ( FILTER (
+			        ADDCOLUMNS (
+			            CALCULATETABLE ( VALUES ( Calendario[InicioMes] ), REMOVEFILTERS ( Calendario ) ),
+			            "@v", CALCULATE ( [Venta Neta], ALLEXCEPT ( Calendario, Calendario[InicioMes] ) )
+			        ),
+			        NOT ISBLANK ( [@v] ) && Calendario[InicioMes] >= [Inicio Primer Mes Completo] && Calendario[InicioMes] <= [Fin Último Mes Completo]
+			    ), [@v], 0.75 )
+		formatString: #,0.00
+		displayFolder: 7. Atípicos · Meses
+		lineageTag: 07490060-04d7-5c98-b1c4-0218c23e6696
+
+	/// Rango intercuartílico mensual.
+	measure 'IQR Mensual' = [Q3 Mensual] - [Q1 Mensual]
+		formatString: #,0.00
+		displayFolder: 7. Atípicos · Meses
+		lineageTag: 7379551e-03ce-5f92-84f1-f2bc9b70658f
+
+	/// Q1 - 1,5 × IQR.
+	measure 'Límite Inferior Mensual' = [Q1 Mensual] - 1.5 * [IQR Mensual]
+		formatString: #,0.00
+		displayFolder: 7. Atípicos · Meses
+		lineageTag: 5fd15319-d898-5ecc-8849-d0c2e687e3e1
+
+	/// Q3 + 1,5 × IQR.
+	measure 'Límite Superior Mensual' = [Q3 Mensual] + 1.5 * [IQR Mensual]
+		formatString: #,0.00
+		displayFolder: 7. Atípicos · Meses
+		lineageTag: bbb9fa32-12ec-51bf-b4aa-fe64c0fd8bdb
+
+	/// Meses completos fuera de los límites IQR.
+	measure 'N Meses Atípicos' =
+			VAR li = [Límite Inferior Mensual]
+			VAR ls = [Límite Superior Mensual]
+			RETURN COUNTROWS ( FILTER ( FILTER (
+			        ADDCOLUMNS (
+			            CALCULATETABLE ( VALUES ( Calendario[InicioMes] ), REMOVEFILTERS ( Calendario ) ),
+			            "@v", CALCULATE ( [Venta Neta], ALLEXCEPT ( Calendario, Calendario[InicioMes] ) )
+			        ),
+			        NOT ISBLANK ( [@v] ) && Calendario[InicioMes] >= [Inicio Primer Mes Completo] && Calendario[InicioMes] <= [Fin Último Mes Completo]
+			    ), [@v] > ls || [@v] < li ) ) + 0
+		formatString: 0
+		displayFolder: 7. Atípicos · Meses
+		lineageTag: 1287f1b1-08b0-5811-838d-8f85d2ebbb95
+
+	/// Clasificación IQR del mes.
+	measure 'Estado del Mes' =
+			VAR v = [Venta Neta]
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        NOT HASONEVALUE ( Calendario[InicioMes] ) || ISBLANK ( v ), BLANK (),
+			        NOT [Es Mes Completo], "Parcial (no evaluado)",
+			        v > [Límite Superior Mensual], "Atípico alto",
+			        v < [Límite Inferior Mensual], "Atípico bajo",
+			        "Normal"
+			    )
+		displayFolder: 7. Atípicos · Meses
+		lineageTag: 845a9943-fc48-554c-bcb5-75627d249f52
+
+	/// Percentil inclusivo del importe por pedido.
+	measure 'Q1 Pedido' = PERCENTILEX.INC ( FILTER ( ALLSELECTED ( FactVentas[OrderID] ), NOT ISBLANK ( [Venta Neta] ) ), [Venta Neta], 0.25 )
+		formatString: #,0.00
+		displayFolder: 8. Atípicos · Pedidos
+		lineageTag: 0a0e4ef3-8803-56b8-ad96-30c992edfed6
+
+	/// Percentil inclusivo del importe por pedido.
+	measure 'Mediana Pedido' = PERCENTILEX.INC ( FILTER ( ALLSELECTED ( FactVentas[OrderID] ), NOT ISBLANK ( [Venta Neta] ) ), [Venta Neta], 0.5 )
+		formatString: #,0.00
+		displayFolder: 8. Atípicos · Pedidos
+		lineageTag: b34dff3a-53bf-55a1-a190-3045e956d547
+
+	/// Percentil inclusivo del importe por pedido.
+	measure 'Q3 Pedido' = PERCENTILEX.INC ( FILTER ( ALLSELECTED ( FactVentas[OrderID] ), NOT ISBLANK ( [Venta Neta] ) ), [Venta Neta], 0.75 )
+		formatString: #,0.00
+		displayFolder: 8. Atípicos · Pedidos
+		lineageTag: eca7df12-08de-55e6-9aff-fc24118fb50a
+
+	/// Rango intercuartílico del importe por pedido.
+	measure 'IQR Pedido' = [Q3 Pedido] - [Q1 Pedido]
+		formatString: #,0.00
+		displayFolder: 8. Atípicos · Pedidos
+		lineageTag: 6ea0fa34-de5c-5580-b5ee-4f537957a424
+
+	/// Q1 - 1,5 × IQR.
+	measure 'Límite Inferior Pedido' = [Q1 Pedido] - 1.5 * [IQR Pedido]
+		formatString: #,0.00
+		displayFolder: 8. Atípicos · Pedidos
+		lineageTag: 731f692e-0f0f-59fa-a0be-2123d78be390
+
+	/// Q3 + 1,5 × IQR.
+	measure 'Límite Superior Pedido' = [Q3 Pedido] + 1.5 * [IQR Pedido]
+		formatString: #,0.00
+		displayFolder: 8. Atípicos · Pedidos
+		lineageTag: c72750cc-a84e-53dd-a371-b77f6cc1658c
+
+	/// Pedidos fuera de los límites IQR.
+	measure 'N Pedidos Atípicos' =
+			VAR li = [Límite Inferior Pedido]
+			VAR ls = [Límite Superior Pedido]
+			RETURN
+			    COUNTROWS (
+			        FILTER ( ALLSELECTED ( FactVentas[OrderID] ), VAR v = [Venta Neta] RETURN NOT ISBLANK ( v ) && ( v > ls || v < li ) )
+			    ) + 0
+		formatString: 0
+		displayFolder: 8. Atípicos · Pedidos
+		lineageTag: 452b17f1-828d-5384-a866-14f949481fb7
+
+	/// Peso de los pedidos atípicos en la venta.
+	measure '% Venta en Pedidos Atípicos' =
+			VAR ls = [Límite Superior Pedido]
+			VAR li = [Límite Inferior Pedido]
+			VAR atipicos =
+			    FILTER ( ALLSELECTED ( FactVentas[OrderID] ), VAR v = [Venta Neta] RETURN v > ls || v < li )
+			RETURN DIVIDE ( SUMX ( atipicos, [Venta Neta] ), CALCULATE ( [Venta Neta], ALLSELECTED ( FactVentas[OrderID] ) ) )
+		formatString: 0.00%
+		displayFolder: 8. Atípicos · Pedidos
+		lineageTag: c5288ee3-4641-5b20-be8d-c7e0a1c52fc1
+
+	/// Importe del pedido solo si es atípico.
+	measure 'Pedido Atípico · Importe' =
+			VAR v = [Venta Neta]
+			VAR ls = CALCULATE ( [Límite Superior Pedido], ALLSELECTED () )
+			VAR li = CALCULATE ( [Límite Inferior Pedido], ALLSELECTED () )
+			RETURN IF ( HASONEVALUE ( FactVentas[OrderID] ) && ( v > ls || v < li ), v )
+		formatString: #,0.00
+		displayFolder: 8. Atípicos · Pedidos
+		lineageTag: 405fa7c1-8ac5-55c6-bf5b-7c0a820ecac7
+
+	measure 'Pedido Atípico · Exceso sobre Lím. Sup.' =
+			VAR v = [Pedido Atípico · Importe]
+			RETURN IF ( NOT ISBLANK ( v ), v - CALCULATE ( [Límite Superior Pedido], ALLSELECTED () ) )
+		formatString: #,0.00
+		displayFolder: 8. Atípicos · Pedidos
+		lineageTag: 53266d82-d74d-5734-a34b-5924c9a83bd3
+
+	measure 'Pedido Atípico · Veces la Mediana' =
+			VAR v = [Pedido Atípico · Importe]
+			RETURN IF ( NOT ISBLANK ( v ), DIVIDE ( v, CALCULATE ( [Mediana Pedido], ALLSELECTED () ) ) )
+		formatString: #,0.0
+		displayFolder: 8. Atípicos · Pedidos
+		lineageTag: f5a38d11-ae42-5adb-8422-0e674aa5cddd
+
+	measure 'Pedido Atípico · Líneas' = IF ( NOT ISBLANK ( [Pedido Atípico · Importe] ), [Líneas de Venta] )
+		formatString: 0
+		displayFolder: 8. Atípicos · Pedidos
+		lineageTag: 4e74678f-9531-5d23-8bd4-ac3513d7cdb3
+
+	measure 'Pedido Atípico · Unidades' = IF ( NOT ISBLANK ( [Pedido Atípico · Importe] ), [Unidades Vendidas] )
+		formatString: #,0
+		displayFolder: 8. Atípicos · Pedidos
+		lineageTag: ff073b43-8c8f-5fa2-a80a-95750eb1add6
+
+	/// Número de pedidos cuyo importe cae en el rango.
+	measure 'Pedidos en Rango' =
+			VAR desde = MIN ( RangosPedido[Desde] )
+			VAR hasta = MAX ( RangosPedido[Hasta] )
+			RETURN
+			    COUNTROWS (
+			        FILTER ( VALUES ( FactVentas[OrderID] ), VAR v = [Venta Neta] RETURN v >= desde && v < hasta )
+			    )
+		formatString: #,0
+		displayFolder: 8. Atípicos · Pedidos
+		lineageTag: 65c64ddc-fc29-54e7-b522-bb4f6ef628d0
+
+	/// Percentil 25 del importe por línea.
+	measure 'Q1 Línea' = CALCULATE ( PERCENTILE.INC ( FactVentas[ImporteVentaNeto], 0.25 ), ALLSELECTED ( FactVentas ) )
+		formatString: #,0.00
+		displayFolder: 9. Atípicos · Líneas
+		lineageTag: 0c054718-a6c7-5074-b989-074c4fc769de
+
+	/// Mediana del importe por línea.
+	measure 'Mediana Línea' = CALCULATE ( PERCENTILE.INC ( FactVentas[ImporteVentaNeto], 0.5 ), ALLSELECTED ( FactVentas ) )
+		formatString: #,0.00
+		displayFolder: 9. Atípicos · Líneas
+		lineageTag: 16460eb2-2a73-50e8-9a4b-9332f1a03711
+
+	/// Percentil 75 del importe por línea.
+	measure 'Q3 Línea' = CALCULATE ( PERCENTILE.INC ( FactVentas[ImporteVentaNeto], 0.75 ), ALLSELECTED ( FactVentas ) )
+		formatString: #,0.00
+		displayFolder: 9. Atípicos · Líneas
+		lineageTag: 43c0ded6-3489-59e3-99cc-6a0d5a9bbc26
+
+	/// Rango intercuartílico por línea.
+	measure 'IQR Línea' = [Q3 Línea] - [Q1 Línea]
+		formatString: #,0.00
+		displayFolder: 9. Atípicos · Líneas
+		lineageTag: 2f0cbd6a-0788-5bac-9e88-66f836c33819
+
+	/// Q1 - 1,5 × IQR.
+	measure 'Límite Inferior Línea' = [Q1 Línea] - 1.5 * [IQR Línea]
+		formatString: #,0.00
+		displayFolder: 9. Atípicos · Líneas
+		lineageTag: 7b29174c-edae-579d-98a9-6a9ed0e86b83
+
+	/// Q3 + 1,5 × IQR.
+	measure 'Límite Superior Línea' = [Q3 Línea] + 1.5 * [IQR Línea]
+		formatString: #,0.00
+		displayFolder: 9. Atípicos · Líneas
+		lineageTag: 48175dba-0d1e-587e-8fce-2ce53a3d8964
+
+	/// Líneas fuera de los límites IQR.
+	measure 'N Líneas Atípicas' =
+			VAR li = [Límite Inferior Línea]
+			VAR ls = [Límite Superior Línea]
+			RETURN
+			    CALCULATE (
+			        COUNTROWS ( FactVentas ),
+			        FILTER ( ALLSELECTED ( FactVentas ), FactVentas[ImporteVentaNeto] > ls || FactVentas[ImporteVentaNeto] < li )
+			    ) + 0
+		formatString: 0
+		displayFolder: 9. Atípicos · Líneas
+		lineageTag: 084be14e-2741-5c83-9a28-770c5bc2da2c
+
+	/// Importe de la línea solo si es atípica.
+	measure 'Línea Atípica · Importe' =
+			VAR v = SUM ( FactVentas[ImporteVentaNeto] )
+			VAR ls = CALCULATE ( [Límite Superior Línea], ALLSELECTED () )
+			VAR li = CALCULATE ( [Límite Inferior Línea], ALLSELECTED () )
+			RETURN IF ( COUNTROWS ( FactVentas ) = 1 && ( v > ls || v < li ), v )
+		formatString: #,0.00
+		displayFolder: 9. Atípicos · Líneas
+		lineageTag: 3266ce5f-6686-57d7-be8f-82eb2ce6a462
+
+	measure 'Línea Atípica · Exceso sobre Lím. Sup.' =
+			VAR v = [Línea Atípica · Importe]
+			RETURN IF ( NOT ISBLANK ( v ), v - CALCULATE ( [Límite Superior Línea], ALLSELECTED () ) )
+		formatString: #,0.00
+		displayFolder: 9. Atípicos · Líneas
+		lineageTag: 766b214f-b7cc-5b2a-9fea-3b5fee68298c
+
+	/// Resultado de la revisión contra las reglas del ETL.
+	measure 'Línea Atípica · Revisión' =
+			VAR v = [Línea Atípica · Importe]
+			VAR recalculo = SUMX ( FactVentas, FactVentas[PrecioUnitario] * FactVentas[Cantidad] * ( 1 - FactVentas[Descuento] ) )
+			VAR cumple =
+			    MIN ( FactVentas[Cantidad] ) > 0
+			        && MIN ( FactVentas[Descuento] ) >= 0
+			        && MAX ( FactVentas[Descuento] ) <= 0.25
+			        && ABS ( v - recalculo ) < 0.01
+			RETURN IF ( NOT ISBLANK ( v ), IF ( cumple, "Válida: cumple reglas de calidad", "Revisar en origen" ) )
+		displayFolder: 9. Atípicos · Líneas
+		lineageTag: aa741ee2-cfb9-5fe1-854c-ddff7294abd6
+
+	/// Número de líneas cuyo importe cae en el rango.
+	measure 'Líneas en Rango' =
+			VAR desde = MIN ( RangosLinea[Desde] )
+			VAR hasta = MAX ( RangosLinea[Hasta] )
+			RETURN
+			    CALCULATE (
+			        COUNTROWS ( FactVentas ),
+			        FILTER ( FactVentas, FactVentas[ImporteVentaNeto] >= desde && FactVentas[ImporteVentaNeto] < hasta )
+			    )
+		formatString: #,0
+		displayFolder: 9. Atípicos · Líneas
+		lineageTag: 01444d79-dafd-5173-9fa0-dc4e97f1321f
+
+	/// Rango de fechas con ventas en la selección.
+	measure 'Texto Periodo Seleccionado' =
+			VAR ini = CALCULATE ( MIN ( DimFecha[Fecha] ), FactVentas )
+			VAR fin = CALCULATE ( MAX ( DimFecha[Fecha] ), FactVentas )
+			RETURN IF ( ISBLANK ( ini ), "Sin ventas en la selección", "Pedidos del " & FORMAT ( ini, "dd/mm/yyyy" ) & " al " & FORMAT ( fin, "dd/mm/yyyy" ) )
+		displayFolder: 6. Textos destacados
+		lineageTag: ef32d5ca-e269-5f53-bafd-07a9b3f27207
+
+	/// Mensaje que explica cuándo se calcula la variación.
+	measure 'Texto Comparación' =
+			IF (
+			    [Es Periodo Comparable],
+			    "Periodo comparable con el mismo periodo del año anterior",
+			    "Seleccione meses completos entre jul-1997 y abr-1998 para comparar"
+			)
+		displayFolder: 6. Textos destacados
+		lineageTag: cacb08b0-e0b1-561c-92a6-4de3b849ab45
+
+	column VentaKey
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 82b78940-717d-5ec0-b4c3-9e63741c15a2
+		summarizeBy: none
+		sourceColumn: VentaKey
+
+		annotation SummarizationSetBy = User
+
+	column FechaKey
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 3f65b003-b270-5411-b386-38644ed9b70d
+		summarizeBy: none
+		sourceColumn: FechaKey
+
+		annotation SummarizationSetBy = User
+
+	column ProductoKey
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 0c9d9e85-1197-596d-8d54-db2d285a2071
+		summarizeBy: none
+		sourceColumn: ProductoKey
+
+		annotation SummarizationSetBy = User
+
+	column CategoriaKey
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: acaf208b-3908-531b-bf69-214b23cb998b
+		summarizeBy: none
+		sourceColumn: CategoriaKey
+
+		annotation SummarizationSetBy = User
+
+	column DestinoKey
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 6b7af758-c6ff-5ddf-b97d-755f0d2971eb
+		summarizeBy: none
+		sourceColumn: DestinoKey
+
+		annotation SummarizationSetBy = User
+
+	column OrderID
+		dataType: int64
+		formatString: 0
+		lineageTag: 8cc2a13e-4390-5eb2-9b0e-c53521b5f37a
+		summarizeBy: none
+		sourceColumn: OrderID
+
+		annotation SummarizationSetBy = User
+
+	column Cantidad
+		dataType: int64
+		formatString: #,0
+		lineageTag: f96f511a-16ab-5808-912b-f862bef5c425
+		summarizeBy: none
+		sourceColumn: Cantidad
+
+		annotation SummarizationSetBy = User
+
+	column PrecioUnitario
+		dataType: double
+		formatString: #,0.00
+		lineageTag: b7ca339c-6c00-56f2-86a0-1d849f220c68
+		summarizeBy: none
+		sourceColumn: PrecioUnitario
+
+		annotation SummarizationSetBy = User
+
+	column Descuento
+		dataType: double
+		formatString: 0%
+		lineageTag: 3a491682-b789-5a66-89a7-cece742bb26b
+		summarizeBy: none
+		sourceColumn: Descuento
+
+		annotation SummarizationSetBy = User
+
+	column ImporteVentaNeto
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 7c14268f-2a4b-5dd8-9eb3-e69b1236f43b
+		summarizeBy: none
+		sourceColumn: ImporteVentaNeto
+
+		annotation SummarizationSetBy = User
+
+	partition FactVentas = m
+		mode: import
+		source =
+				let
+				    Conexion = "driver={SQL Server};server=" & Servidor & ";database=" & BaseDatos,
+				    Origen = Odbc.Query(Conexion, "SELECT VentaKey, FechaKey, ProductoKey, CategoriaKey, DestinoKey, OrderID, Cantidad, CAST(PrecioUnitario AS float) AS PrecioUnitario, CAST(Descuento AS float) AS Descuento, CAST(ImporteVentaNeto AS float) AS ImporteVentaNeto FROM dbo.FactVentas"),
+				    Tipos = Table.TransformColumnTypes(Origen, {{"VentaKey", Int64.Type}, {"FechaKey", Int64.Type}, {"ProductoKey", Int64.Type}, {"CategoriaKey", Int64.Type}, {"DestinoKey", Int64.Type}, {"OrderID", Int64.Type}, {"Cantidad", Int64.Type}, {"PrecioUnitario", type number}, {"Descuento", type number}, {"ImporteVentaNeto", type number}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
+

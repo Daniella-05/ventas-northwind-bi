@@ -1,0 +1,84 @@
+table DimFecha
+	lineageTag: ed2324d3-96fe-534d-a5a9-81c274950c98
+
+	column FechaKey
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 4c1fb325-e778-5d7d-8416-4206bbccddee
+		summarizeBy: none
+		sourceColumn: FechaKey
+
+		annotation SummarizationSetBy = User
+
+	column Fecha
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: fcd4cca6-cb1a-50fe-9712-317d29e094af
+		summarizeBy: none
+		sourceColumn: Fecha
+
+		annotation SummarizationSetBy = User
+
+	column Anio
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: ca55e673-5f73-5e43-9c59-16289d2c6e42
+		summarizeBy: none
+		sourceColumn: Anio
+
+		annotation SummarizationSetBy = User
+
+	column Trimestre
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 6e2b61a5-349b-528a-9d04-cb38a9395209
+		summarizeBy: none
+		sourceColumn: Trimestre
+
+		annotation SummarizationSetBy = User
+
+	column Mes
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 77472da5-8d84-5097-b9a2-baae01c0d6ba
+		summarizeBy: none
+		sourceColumn: Mes
+
+		annotation SummarizationSetBy = User
+
+	column Dia
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 741927f2-54a9-5fe9-8116-c567422ac956
+		summarizeBy: none
+		sourceColumn: Dia
+
+		annotation SummarizationSetBy = User
+
+	column DiaSemana
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 697e6a07-5801-5f87-a095-9f3fb42299cd
+		summarizeBy: none
+		sourceColumn: DiaSemana
+
+		annotation SummarizationSetBy = User
+
+	partition DimFecha = m
+		mode: import
+		source =
+				let
+				    Conexion = "driver={SQL Server};server=" & Servidor & ";database=" & BaseDatos,
+				    Origen = Odbc.Query(Conexion, "SELECT FechaKey, CONVERT(datetime, Fecha) AS Fecha, Anio, Trimestre, Mes, Dia, DiaSemana FROM dbo.DimFecha"),
+				    Tipos = Table.TransformColumnTypes(Origen, {{"FechaKey", Int64.Type}, {"Fecha", type date}, {"Anio", Int64.Type}, {"Trimestre", Int64.Type}, {"Mes", Int64.Type}, {"Dia", Int64.Type}, {"DiaSemana", Int64.Type}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
+

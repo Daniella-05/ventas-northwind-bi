@@ -1,0 +1,108 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "p5_mc_lin",
+  "position": {
+    "x": 856,
+    "y": 98,
+    "z": 7000,
+    "height": 150,
+    "width": 408,
+    "tabOrder": 7000
+  },
+  "visual": {
+    "visualType": "multiRowCard",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactVentas"
+                    }
+                  },
+                  "Property": "Q1 Línea"
+                }
+              },
+              "queryRef": "FactVentas.Q1 Línea",
+              "nativeQueryRef": "Q1 Línea"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactVentas"
+                    }
+                  },
+                  "Property": "Mediana Línea"
+                }
+              },
+              "queryRef": "FactVentas.Mediana Línea",
+              "nativeQueryRef": "Mediana Línea"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactVentas"
+                    }
+                  },
+                  "Property": "Q3 Línea"
+                }
+              },
+              "queryRef": "FactVentas.Q3 Línea",
+              "nativeQueryRef": "Q3 Línea"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactVentas"
+                    }
+                  },
+                  "Property": "Límite Superior Línea"
+                }
+              },
+              "queryRef": "FactVentas.Límite Superior Línea",
+              "nativeQueryRef": "Límite Superior Línea"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactVentas"
+                    }
+                  },
+                  "Property": "N Líneas Atípicas"
+                }
+              },
+              "queryRef": "FactVentas.N Líneas Atípicas",
+              "nativeQueryRef": "N Líneas Atípicas"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,104 @@
+table Calendario
+	dataCategory: Time
+	lineageTag: eccc8641-cd59-589b-a724-aac00737492f
+
+	column Fecha
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		isDataTypeInferred
+		lineageTag: ca9ba6ff-645c-5c49-9af1-d2dae05a52a7
+		summarizeBy: none
+		isKey
+		sourceColumn: [Fecha]
+
+		annotation SummarizationSetBy = User
+
+	column Año
+		dataType: int64
+		formatString: 0
+		isDataTypeInferred
+		lineageTag: 2b095a4f-ecae-5a4a-9817-fa7175316bf7
+		summarizeBy: none
+		sourceColumn: [Año]
+
+		annotation SummarizationSetBy = User
+
+	column MesNum
+		dataType: int64
+		formatString: 0
+		isHidden
+		isDataTypeInferred
+		lineageTag: de8f0b9b-6259-55e6-981d-e0738b8628bb
+		summarizeBy: none
+		sourceColumn: [MesNum]
+
+		annotation SummarizationSetBy = User
+
+	column Mes
+		dataType: string
+		isDataTypeInferred
+		lineageTag: e40208a0-9fb9-504b-b642-563db126ef6e
+		summarizeBy: none
+		sortByColumn: MesNum
+		sourceColumn: [Mes]
+
+		annotation SummarizationSetBy = User
+
+	column Trimestre
+		dataType: string
+		isDataTypeInferred
+		lineageTag: c42dc205-0828-5da7-a739-4a0ad2010bfd
+		summarizeBy: none
+		sourceColumn: [Trimestre]
+
+		annotation SummarizationSetBy = User
+
+	column AñoMesNum
+		dataType: int64
+		formatString: 0
+		isHidden
+		isDataTypeInferred
+		lineageTag: 7bf3cf9d-d018-56e0-b03a-19f04693903c
+		summarizeBy: none
+		sourceColumn: [AñoMesNum]
+
+		annotation SummarizationSetBy = User
+
+	column Periodo
+		dataType: string
+		isDataTypeInferred
+		lineageTag: 04cbe3d1-5c6f-5a48-95f2-d5ea1eb13fb3
+		summarizeBy: none
+		sortByColumn: AñoMesNum
+		sourceColumn: [Periodo]
+
+		annotation SummarizationSetBy = User
+
+	column InicioMes
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		isHidden
+		isDataTypeInferred
+		lineageTag: 3842c9a7-ffe9-57ba-8e08-e2c29eae9b8f
+		summarizeBy: none
+		sourceColumn: [InicioMes]
+
+		annotation SummarizationSetBy = User
+
+	partition Calendario = calculated
+		mode: import
+		source =
+				VAR Base = CALENDAR ( DATE ( 1996, 1, 1 ), DATE ( 1998, 12, 31 ) )
+				RETURN
+				    SELECTCOLUMNS (
+				        Base,
+				        "Fecha", [Date],
+				        "Año", YEAR ( [Date] ),
+				        "MesNum", MONTH ( [Date] ),
+				        "Mes", SWITCH ( MONTH ( [Date] ), 1, "Ene", 2, "Feb", 3, "Mar", 4, "Abr", 5, "May", 6, "Jun", 7, "Jul", 8, "Ago", 9, "Sep", 10, "Oct", 11, "Nov", "Dic" ),
+				        "Trimestre", "T" & QUARTER ( [Date] ),
+				        "AñoMesNum", YEAR ( [Date] ) * 100 + MONTH ( [Date] ),
+				        "Periodo", YEAR ( [Date] ) & "-" & RIGHT ( "0" & MONTH ( [Date] ), 2 ),
+				        "InicioMes", DATE ( YEAR ( [Date] ), MONTH ( [Date] ), 1 )
+				    )
+

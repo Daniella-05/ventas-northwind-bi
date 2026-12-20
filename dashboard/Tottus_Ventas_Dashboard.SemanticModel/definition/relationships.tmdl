@@ -1,0 +1,20 @@
+relationship 1c4a9dff-8180-5f83-a9cc-e336f0eba6a3
+	fromColumn: FactVentas.FechaKey
+	toColumn: DimFecha.FechaKey
+
+relationship ca64907e-ec61-5608-8ecd-69e74480b044
+	fromColumn: FactVentas.ProductoKey
+	toColumn: DimProducto.ProductoKey
+
+relationship 7a729142-8313-5be6-98bb-32e013c89c78
+	fromColumn: FactVentas.CategoriaKey
+	toColumn: DimCategoria.CategoriaKey
+
+relationship ce7b2c4e-1245-5ebb-948f-6dd23af4476d
+	fromColumn: FactVentas.DestinoKey
+	toColumn: DimDestinoEnvio.DestinoKey
+
+relationship ac621e9f-364b-52b2-ba4b-8ceda5ccdaf7
+	fromColumn: DimFecha.Fecha
+	toColumn: Calendario.Fecha
+

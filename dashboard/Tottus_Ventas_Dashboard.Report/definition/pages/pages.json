@@ -1,0 +1,13 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/pagesMetadata/1.1.0/schema.json",
+  "pageOrder": [
+    "p1_resumen",
+    "p2_temporal",
+    "p3_categoria",
+    "p4_geografia",
+    "p5_atipicos",
+    "p6_detalle",
+    "p7_metadata"
+  ],
+  "activePageName": "p1_resumen"
+}

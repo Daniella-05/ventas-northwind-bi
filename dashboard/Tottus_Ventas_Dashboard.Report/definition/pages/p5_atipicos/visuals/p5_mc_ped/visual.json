@@ -1,0 +1,108 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "p5_mc_ped",
+  "position": {
+    "x": 436,
+    "y": 98,
+    "z": 6000,
+    "height": 150,
+    "width": 408,
+    "tabOrder": 6000
+  },
+  "visual": {
+    "visualType": "multiRowCard",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactVentas"
+                    }
+                  },
+                  "Property": "Q1 Pedido"
+                }
+              },
+              "queryRef": "FactVentas.Q1 Pedido",
+              "nativeQueryRef": "Q1 Pedido"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactVentas"
+                    }
+                  },
+                  "Property": "Mediana Pedido"
+                }
+              },
+              "queryRef": "FactVentas.Mediana Pedido",
+              "nativeQueryRef": "Mediana Pedido"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactVentas"
+                    }
+                  },
+                  "Property": "Q3 Pedido"
+                }
+              },
+              "queryRef": "FactVentas.Q3 Pedido",
+              "nativeQueryRef": "Q3 Pedido"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactVentas"
+                    }
+                  },
+                  "Property": "Límite Superior Pedido"
+                }
+              },
+              "queryRef": "FactVentas.Límite Superior Pedido",
+              "nativeQueryRef": "Límite Superior Pedido"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactVentas"
+                    }
+                  },
+                  "Property": "N Pedidos Atípicos"
+                }
+              },
+              "queryRef": "FactVentas.N Pedidos Atípicos",
+              "nativeQueryRef": "N Pedidos Atípicos"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

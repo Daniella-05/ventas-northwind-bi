@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "Tottus_Ventas_Dashboard"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "df5043c9-d7cd-540b-b984-a528ca48919d"
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "p5_mc_meses",
+  "position": {
+    "x": 16,
+    "y": 98,
+    "z": 5000,
+    "height": 150,
+    "width": 408,
+    "tabOrder": 5000
+  },
+  "visual": {
+    "visualType": "multiRowCard",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactVentas"
+                    }
+                  },
+                  "Property": "Q1 Mensual"
+                }
+              },
+              "queryRef": "FactVentas.Q1 Mensual",
+              "nativeQueryRef": "Q1 Mensual"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactVentas"
+                    }
+                  },
+                  "Property": "Mediana Mensual"
+                }
+              },
+              "queryRef": "FactVentas.Mediana Mensual",
+              "nativeQueryRef": "Mediana Mensual"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactVentas"
+                    }
+                  },
+                  "Property": "Q3 Mensual"
+                }
+              },
+              "queryRef": "FactVentas.Q3 Mensual",
+              "nativeQueryRef": "Q3 Mensual"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactVentas"
+                    }
+                  },
+                  "Property": "Límite Superior Mensual"
+                }
+              },
+              "queryRef": "FactVentas.Límite Superior Mensual",
+              "nativeQueryRef": "Límite Superior Mensual"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactVentas"
+                    }
+                  },
+                  "Property": "N Meses Atípicos"
+                }
+              },
+              "queryRef": "FactVentas.N Meses Atípicos",
+              "nativeQueryRef": "N Meses Atípicos"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
