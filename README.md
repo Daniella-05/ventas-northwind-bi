@@ -2,7 +2,7 @@
 
 Solución de inteligencia de negocios que carga pedidos desde SQL Server, los organiza en un Data Mart, los presenta en Power BI y comprueba cada semana que las cifras coincidan con el origen.
 
-> Proyecto académico del Grupo 5. Usa Tottus como caso de estudio y datos de ejemplo de Northwind. No contiene ventas reales ni tiene relación oficial con la empresa.
+> Proyecto académico . Usa Tottus como caso de estudio y datos de ejemplo de Northwind. No contiene ventas reales ni tiene relación oficial con la empresa.
 
 ## Arquitectura
 
